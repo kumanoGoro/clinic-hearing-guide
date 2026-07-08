@@ -1,0 +1,21 @@
+# Pre-commit フック設定
+# 導入: pip install pre-commit && pre-commit install && pre-commit install --hook-type commit-msg
+# PIIスキャン（scripts/pii-check.sh）をコミット時に自動実行する。
+# 注: GitHub Actions CI（pii-check.yml）は PAT の workflow スコープ制約により未導入。
+#     スコープ付きPATが用意でき次第、clinic-shift-scheduler の
+#     .github/workflows/pii-check.yml と同一内容で CI 化する。
+repos:
+  - repo: local
+    hooks:
+      - id: pii-check
+        name: Personal Information Check
+        entry: scripts/pii-check.sh
+        language: script
+        types: [text]
+        exclude: '^\.pre-commit-config\.yaml$|^scripts/pii-check\.sh$|^scripts/pii-patterns\.txt$|^scripts/names-blocklist\.txt$|^scripts/allowlist\.txt$'
+      - id: pii-check-commit-msg
+        name: PII Check in Commit Message
+        entry: scripts/pii-check.sh
+        language: script
+        stages: [commit-msg]
+        always_run: true
